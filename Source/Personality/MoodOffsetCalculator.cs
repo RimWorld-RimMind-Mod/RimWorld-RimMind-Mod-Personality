@@ -12,13 +12,25 @@ namespace RimMind.Personality
         private static readonly float[] MoodTable = { -10f, -3f, -1f, 0f, +1f, +3f, +10f };
 
         /// <summary>
-        /// Computes the RimWorld mood offset for the given AI intensity, clamping out-of-range
-        /// values to [-3, 3].
+        /// Rounds and clamps a raw AI intensity into the integer domain [-3, +3],
+        /// mapping NaN/Infinity safely to 0.
+        /// </summary>
+        public static int NormalizeIntensity(float intensity)
+        {
+            if (float.IsNaN(intensity) || float.IsInfinity(intensity))
+                return 0;
+
+            int rounded = (int)Math.Round(intensity, MidpointRounding.AwayFromZero);
+            return Math.Max(-3, Math.Min(3, rounded));
+        }
+
+        /// <summary>
+        /// Computes the RimWorld mood offset for the given AI intensity, rounding to the
+        /// nearest integer, clamping out-of-range values to [-3, 3], and returning 0f for NaN/Infinity.
         /// </summary>
         public static float CalcMoodOffset(float intensity)
         {
-            int idx = Math.Max(0, Math.Min((int)intensity + 3, MoodTable.Length - 1));
-            return MoodTable[idx];
+            return MoodTable[NormalizeIntensity(intensity) + 3];
         }
     }
 }

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using RimMind.Application.Common.Constants;
 using RimMind.Application.Common.Interfaces.Context;
 using RimMind.Application.Common.Models.Context;
 using RimMind.Application.Features.Context;
@@ -16,7 +15,7 @@ namespace RimMind.Personality
 {
     internal static class PersonalityProviderRegistrar
     {
-        private const string PublicProviderOwner = RimMindOwnerConsts.PersonalityModId;
+        private const string PublicProviderOwner = PersonalityRequestDefaults.OwnerModId;
         private const int PublicProviderPriority = 100;
 
         internal static void RegisterAll()
@@ -38,7 +37,7 @@ namespace RimMind.Personality
                 PublicProviderOwner,
                 pawn =>
                 {
-                    if (pawn == null || RimMindPersonalityMod.Settings?.enablePersonality != true) return null;
+                    if (pawn == null || RimMindPersonalityMod.CurrentSettings?.enablePersonality != true) return null;
                     // Read-only lookup: synchronous public providers may be called from any thread.
                     var profile = AIPersonalityWorldComponent.Instance?.TryGet(pawn);
                     var history = profile?.GetShapingHistorySnapshot();
@@ -66,7 +65,7 @@ namespace RimMind.Personality
                 PublicProviderOwner,
                 pawn =>
                 {
-                    if (pawn == null || RimMindPersonalityMod.Settings?.enablePersonality != true) return null;
+                    if (pawn == null || RimMindPersonalityMod.CurrentSettings?.enablePersonality != true) return null;
                     var profile = AIPersonalityWorldComponent.Instance?.TryGet(pawn);
                     return profile == null ? null : selector(profile);
                 },
@@ -78,7 +77,7 @@ namespace RimMind.Personality
         {
             RimMindAPI.Ext.RegisterAgentIdentityProvider(pawn =>
             {
-                if (RimMindPersonalityMod.Settings?.enablePersonality != true) return null;
+                if (RimMindPersonalityMod.CurrentSettings?.enablePersonality != true) return null;
                 var profile = AIPersonalityWorldComponent.Instance?.TryGet(pawn);
                 return profile?.GetAgentIdentitySnapshot();
             });
@@ -140,7 +139,7 @@ namespace RimMind.Personality
                 "personality_profile", ContextLayer.L3_State, 0.25f,
                 (ctx, ct) =>
                 {
-                    if (RimMindPersonalityMod.Settings?.enablePersonality != true
+                    if (RimMindPersonalityMod.CurrentSettings?.enablePersonality != true
                         || !PersonalityContextScenarioPolicy.IncludesPersonalityContext(ctx.Scenario))
                         return Task.FromResult<string?>(null);
                     int pawnId = ctx.PawnId;
@@ -151,7 +150,7 @@ namespace RimMind.Personality
                 "personality_state", ContextLayer.L3_State, 0.2f,
                 (ctx, ct) =>
                 {
-                    if (RimMindPersonalityMod.Settings?.enablePersonality != true
+                    if (RimMindPersonalityMod.CurrentSettings?.enablePersonality != true
                         || !PersonalityContextScenarioPolicy.IncludesPersonalityContext(ctx.Scenario))
                         return Task.FromResult<string?>(null);
                     int pawnId = ctx.PawnId;
@@ -162,7 +161,7 @@ namespace RimMind.Personality
                 "personality_shaping", ContextLayer.L3_State, 0.15f,
                 (ctx, ct) =>
                 {
-                    if (RimMindPersonalityMod.Settings?.enablePersonality != true
+                    if (RimMindPersonalityMod.CurrentSettings?.enablePersonality != true
                         || !PersonalityContextScenarioPolicy.IncludesPersonalityContext(ctx.Scenario))
                         return Task.FromResult<string?>(null);
                     int pawnId = ctx.PawnId;
@@ -173,7 +172,7 @@ namespace RimMind.Personality
                 "personality_task", ContextLayer.L0_Static, 0.95f,
                 (ctx, ct) =>
                 {
-                    if (RimMindPersonalityMod.Settings?.enablePersonality != true
+                    if (RimMindPersonalityMod.CurrentSettings?.enablePersonality != true
                         || ctx.Scenario != RimMindAPI.Context.ScenarioPersonality)
                         return Task.FromResult<string?>(null);
                     return OnMainThread(BuildTaskInstruction, ct);
@@ -229,7 +228,7 @@ namespace RimMind.Personality
             if (!RimMindPawnLookup.IsActiveSpawnedColonist(pawn)) return null;
             var history = AIPersonalityWorldComponent.Instance?.TryGet(pawn)?.GetShapingHistorySnapshot();
             if (history == null || history.Length == 0) return null;
-            int maxCount = RimMindPersonalityMod.Settings?.shapingHistoryMaxCount ?? 20;
+            int maxCount = RimMindPersonalityMod.CurrentSettings?.shapingHistoryMaxCount ?? 20;
 
             var lines = PersonalityContextText.TakeLast(history, maxCount)
                 .Where(r => r != null)

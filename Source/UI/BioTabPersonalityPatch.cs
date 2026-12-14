@@ -1,4 +1,3 @@
-using RimMind.Application.Common.Constants;
 using RimMind.Personality.Comps;
 using RimMind.Personality.Data;
 using RimMind.Presentation.Api;
@@ -17,7 +16,7 @@ namespace RimMind.Personality.UI
         public const string BadgeId = "rimmind.personality.bio_tab";
 
         public string Id => BadgeId;
-        public string OwnerModId => RimMindOwnerConsts.PersonalityModId;
+        public string OwnerModId => PersonalityRequestDefaults.OwnerModId;
         public int Order => 10;
 
         public BioTabBadgeDescriptor? TryGetBadge(Pawn pawn)

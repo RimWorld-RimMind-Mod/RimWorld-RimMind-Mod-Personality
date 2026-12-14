@@ -1,21 +1,18 @@
 using RimMind.Application.Common.Interfaces.Extension;
+using RimMind.Personality.Patches;
 using RimMind.Personality.UI;
 using RimMind.Presentation;
 using RimMind.Presentation.Api;
 using RimMind.Presentation.Settings;
-using UnityEngine;
 using Verse;
 
 namespace RimMind.Personality
 {
     public class RimMindPersonalityMod : RimMindSubmodBase<AIPersonalitySettings>
     {
-        public static new AIPersonalitySettings Settings = null!;
-
         public RimMindPersonalityMod(ModContentPack content) : base(content)
         {
-            Settings = base.Settings;
-            InitializeHarmony();
+            PersonalityGameEventHandlers.Register(OwnerModId);
 
             RimMindAPI.Context.RegisterSchema(
                 PersonalityThoughtMapper.SchemaKey,
@@ -28,8 +25,5 @@ namespace RimMind.Personality
             RimMindAPI.Extensions<ISkipCheck>().Register(new PersonalityActionSkipCheck());
             Log.Message("[RimMind-Personality] Initialized.");
         }
-
-        public override void DoSettingsWindowContents(Rect rect) =>
-            PersonalitySettingsDrawer.Draw(rect);
     }
 }

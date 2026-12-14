@@ -21,12 +21,12 @@ namespace RimMind.Personality
                 ref _measuredHeight,
                 DrawContent,
                 ResetDefaults,
-                () => RimMindPersonalityMod.Settings.Write());
+                () => RimMindPersonalityMod.CurrentSettings.Write());
         }
 
         private static void DrawContent(Listing_Standard listing)
         {
-            var s = RimMindPersonalityMod.Settings;
+            var s = RimMindPersonalityMod.CurrentSettings;
 
             listing.CheckboxLabeled(
                 Tr("RimMind.Personality.Settings.EnablePersonality", "Enable AI Personality System"),
@@ -138,31 +138,31 @@ namespace RimMind.Personality
 
         private static void ResetDefaults()
         {
-            RimMindPersonalityMod.Settings.enablePersonality = true;
-            RimMindPersonalityMod.Settings.showNotifications = true;
-            RimMindPersonalityMod.Settings.showLabelPrefix = true;
-            RimMindPersonalityMod.Settings.enableDailyEval = true;
-            RimMindPersonalityMod.Settings.enableInjuryTrigger = true;
-            RimMindPersonalityMod.Settings.enableSkillTrigger = true;
-            RimMindPersonalityMod.Settings.enableIncidentTrigger = true;
-            RimMindPersonalityMod.Settings.enableDeathTrigger = true;
-            RimMindPersonalityMod.Settings.enableSunriseTrigger = true;
-            RimMindPersonalityMod.Settings.sunriseTriggerChance = 0.30f;
-            RimMindPersonalityMod.Settings.enableRecreationTrigger = true;
-            RimMindPersonalityMod.Settings.recreationTriggerChance = 0.25f;
-            RimMindPersonalityMod.Settings.enableSkygazeTrigger = true;
-            RimMindPersonalityMod.Settings.skygazeTriggerChance = 0.40f;
-            RimMindPersonalityMod.Settings.enableMoodSwingTrigger = true;
-            RimMindPersonalityMod.Settings.moodSwingTriggerChance = 0.50f;
-            RimMindPersonalityMod.Settings.thoughtDurationHours = 24f;
-            RimMindPersonalityMod.Settings.durationMode = ThoughtDurationMode.AIDecides;
-            RimMindPersonalityMod.Settings.requestExpireTicks = 30000;
-            RimMindPersonalityMod.Settings.enableShapingVote = true;
-            RimMindPersonalityMod.Settings.shapingHistoryMaxCount = 20;
-            RimMindPersonalityMod.Settings.dailyIntervalTicks = 60000;
-            RimMindPersonalityMod.Settings.jitterRangeTicks = 3000;
-            RimMindPersonalityMod.Settings.eventCooldownTicks = 1200;
-            RimMindPersonalityMod.Settings.requestTimeoutTicks = 60000;
+            RimMindPersonalityMod.CurrentSettings.enablePersonality = true;
+            RimMindPersonalityMod.CurrentSettings.showNotifications = true;
+            RimMindPersonalityMod.CurrentSettings.showLabelPrefix = true;
+            RimMindPersonalityMod.CurrentSettings.enableDailyEval = true;
+            RimMindPersonalityMod.CurrentSettings.enableInjuryTrigger = true;
+            RimMindPersonalityMod.CurrentSettings.enableSkillTrigger = true;
+            RimMindPersonalityMod.CurrentSettings.enableIncidentTrigger = true;
+            RimMindPersonalityMod.CurrentSettings.enableDeathTrigger = true;
+            RimMindPersonalityMod.CurrentSettings.enableSunriseTrigger = true;
+            RimMindPersonalityMod.CurrentSettings.sunriseTriggerChance = 0.30f;
+            RimMindPersonalityMod.CurrentSettings.enableRecreationTrigger = true;
+            RimMindPersonalityMod.CurrentSettings.recreationTriggerChance = 0.25f;
+            RimMindPersonalityMod.CurrentSettings.enableSkygazeTrigger = true;
+            RimMindPersonalityMod.CurrentSettings.skygazeTriggerChance = 0.40f;
+            RimMindPersonalityMod.CurrentSettings.enableMoodSwingTrigger = true;
+            RimMindPersonalityMod.CurrentSettings.moodSwingTriggerChance = 0.50f;
+            RimMindPersonalityMod.CurrentSettings.thoughtDurationHours = 24f;
+            RimMindPersonalityMod.CurrentSettings.durationMode = ThoughtDurationMode.AIDecides;
+            RimMindPersonalityMod.CurrentSettings.requestExpireTicks = 30000;
+            RimMindPersonalityMod.CurrentSettings.enableShapingVote = true;
+            RimMindPersonalityMod.CurrentSettings.shapingHistoryMaxCount = 20;
+            RimMindPersonalityMod.CurrentSettings.dailyIntervalTicks = 60000;
+            RimMindPersonalityMod.CurrentSettings.jitterRangeTicks = 3000;
+            RimMindPersonalityMod.CurrentSettings.eventCooldownTicks = 1200;
+            RimMindPersonalityMod.CurrentSettings.requestTimeoutTicks = 60000;
         }
     }
 }
