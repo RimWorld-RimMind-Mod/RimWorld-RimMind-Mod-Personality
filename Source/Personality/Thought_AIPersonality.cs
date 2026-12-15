@@ -31,7 +31,7 @@ namespace RimMind.Personality
                 if (aiLabel.NullOrEmpty()) return base.LabelCap;
                 string cleanLabel = RimMindAPI.Thoughts.FormatCleanLabel(aiLabel);
                 if (cleanLabel.NullOrEmpty()) return base.LabelCap;
-                bool prefix = RimMindPersonalityMod.Settings?.showLabelPrefix ?? true;
+                bool prefix = RimMindPersonalityMod.CurrentSettings?.showLabelPrefix ?? true;
                 return prefix ? $"[RimMind] {cleanLabel.CapitalizeFirst()}" : cleanLabel.CapitalizeFirst();
             }
         }

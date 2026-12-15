@@ -122,13 +122,25 @@ namespace RimMind.Personality.Comps
             float roll)
             => triggerEnabled && roll < triggerChance;
 
+        public static float ClampProbability(float probability)
+        {
+            if (float.IsNaN(probability) || float.IsInfinity(probability))
+                return 0f;
+            return (float)System.Math.Clamp(probability, 0f, 1f);
+        }
+
         public static bool ShouldTriggerMoodSwing(
             bool triggerEnabled,
             float triggerChance,
             float roll,
             float moodDelta,
             float threshold = 0.15f)
-            => triggerEnabled && System.Math.Abs(moodDelta) >= threshold && roll < triggerChance;
+        {
+            if (!triggerEnabled || float.IsNaN(roll) || float.IsNaN(moodDelta))
+                return false;
+            float clampedChance = ClampProbability(triggerChance);
+            return System.Math.Abs(moodDelta) >= threshold && roll < clampedChance;
+        }
 
         public static bool ShouldTriggerDailyEvaluation(
             bool enableDailyEval,

@@ -53,7 +53,7 @@ namespace RimMind.Personality
             if (profile != null)
                 UpdateProfile(profile, dto);
 
-            ApplyThoughts(pawn, dto, RimMindPersonalityMod.Settings);
+            ApplyThoughts(pawn, dto, RimMindPersonalityMod.CurrentSettings);
         }
 
         /// <summary>
@@ -91,7 +91,7 @@ namespace RimMind.Personality
         /// </summary>
         private static void RegisterShapingVote(Pawn pawn, ThoughtEntryDto entry, AIPersonalitySettings? settings)
         {
-            if (RimMindPersonalityMod.Settings?.enableShapingVote != true) return;
+            if (RimMindPersonalityMod.CurrentSettings?.enableShapingVote != true) return;
 
             string optReinforce = RimMindAPI.Text.TrOr("RimMind.Personality.Shaping.Reinforce", "Reinforce");
             string optSuppress = RimMindAPI.Text.TrOr("RimMind.Personality.Shaping.Suppress", "Suppress");
@@ -117,10 +117,10 @@ namespace RimMind.Personality
                 {
                     if (choice == optMuteVote)
                     {
-                        if (RimMindPersonalityMod.Settings != null)
+                        if (RimMindPersonalityMod.CurrentSettings != null)
                         {
-                            RimMindPersonalityMod.Settings.enableShapingVote = false;
-                            RimMindPersonalityMod.Settings.Write();
+                            RimMindPersonalityMod.CurrentSettings.enableShapingVote = false;
+                            RimMindPersonalityMod.CurrentSettings.Write();
                         }
                         return;
                     }
@@ -176,7 +176,7 @@ namespace RimMind.Personality
                 var thought = (Thought_AIPersonality)ThoughtMaker.MakeThought(thoughtDef);
                 thought.aiLabel = entry.label;
                 thought.aiDescription = entry.description;
-                thought.aiIntensity = (int)entry.intensity;
+                thought.aiIntensity = MoodOffsetCalculator.NormalizeIntensity(entry.intensity);
                 thought.customDurationTicks = projection.DurationTicks;
                 pawn.needs?.mood?.thoughts?.memories?.TryGainMemory(thought);
             }

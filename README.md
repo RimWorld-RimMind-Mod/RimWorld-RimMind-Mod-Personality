@@ -25,7 +25,7 @@
 ### Key Highlights
 - **Persistent Psychological Profiles & Agent Identity**: Synthesizes an evolving AI narrative plus structured motivations, traits, and core values grounded in each colonist's vanilla traits, memories, and player customizations in the Bio tab.
 - **Probabilistic State-Transition & Event Triggers**: Colonists reflect organically during meaningful moments:
-  - 🌅 **Sunrise (06:00 Dawn)**: Morning reflection as daylight returns (default chance: 30%).
+  - 🌅 **Awakening (Day/Night Shift) & Dusk (18:00–19:00)**: Organic wakeup reflections adapting to each colonist's day/night schedule, plus evening reflections at dusk (default chance: 30%).
   - 🌌 **Skygazing / Solitude**: Quiet philosophical or introspective musings (default chance: 40%).
   - 🍷 **Shared Recreation**: Reflections sparked during leisure activities (default chance: 25%).
   - 💔 **Traumatic Mood Swings & Colony Events**: Sharp mood shifts (default chance: 50%), severe injuries, skill milestones, major threat incidents, and companion bereavement.
@@ -36,7 +36,7 @@
 ## 🎮 In-Game Showcase
 
 ![RimMind-Personality Showcase](docs/images/showcase.jpg)
-*Live Agent State Monitor & Dawn 06:00 Soliloquy: Tracking active colonist agents (`Bongo`, `June`, `Rhod`), one-click `Force Think` diagnostics, and introspective morning soliloquy traces alongside the active colony lodge.*
+*Live Agent State Monitor & Awakening Soliloquy: Tracking active colonist agents (`Bongo`, `June`, `Rhod`), one-click `Force Think` diagnostics, and introspective awakening/dusk soliloquy traces alongside the active colony lodge.*
 
 ---
 
@@ -44,7 +44,7 @@
 
 ```mermaid
 flowchart TD
-    Env["Environmental Tick (06:00 Dawn / Skygaze / Break Risk)"] --> Transition["State Transition Filter"]
+    Env["State Transition (Awakening / Dusk / Skygaze / Mood Swing)"] --> Transition["State Transition Filter"]
     Transition --> Dice{"Probabilistic Roll & Cooldown Check"}
     Dice -- Success --> CorePrompt["Context Build via RimMind-Core"]
     Dice -- Suppressed --> Idle["Idle until Next Natural State"]

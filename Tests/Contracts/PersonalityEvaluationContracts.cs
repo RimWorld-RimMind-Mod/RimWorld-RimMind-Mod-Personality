@@ -13,23 +13,56 @@ namespace RimMind.Personality.Tests.Contracts
         public void Evaluation_math_dto_and_context_policy_are_stable()
         {
             ContractCaseRunner.Run(
-                ("mood intensity clamps to the documented seven-value table", () =>
+                ("mood intensity rounds symmetrically, guards NaN/Infinity to 0f, and clamps to the seven-value table", () =>
                 {
                     var expected = new Dictionary<float, float>
                     {
                         [-4f] = -10f,
                         [-3f] = -10f,
+                        [-2.9f] = -10f,
+                        [-2.5f] = -10f,
                         [-2f] = -3f,
+                        [-1.6f] = -3f,
                         [-1f] = -1f,
+                        [-0.6f] = -1f,
+                        [-0.4f] = 0f,
                         [0f] = 0f,
+                        [0.4f] = 0f,
+                        [0.6f] = 1f,
                         [1f] = 1f,
+                        [1.6f] = 3f,
                         [2f] = 3f,
+                        [2.5f] = 10f,
+                        [2.9f] = 10f,
                         [3f] = 10f,
                         [4f] = 10f
                     };
 
                     foreach (var pair in expected)
+                    {
                         Assert.Equal(pair.Value, MoodOffsetCalculator.CalcMoodOffset(pair.Key));
+                        Assert.Equal(-MoodOffsetCalculator.CalcMoodOffset(pair.Key), MoodOffsetCalculator.CalcMoodOffset(-pair.Key));
+                    }
+
+                    Assert.Equal(0f, MoodOffsetCalculator.CalcMoodOffset(float.NaN));
+                    Assert.Equal(0f, MoodOffsetCalculator.CalcMoodOffset(float.PositiveInfinity));
+                    Assert.Equal(0f, MoodOffsetCalculator.CalcMoodOffset(float.NegativeInfinity));
+                    Assert.Equal(0, MoodOffsetCalculator.NormalizeIntensity(float.NaN));
+                    Assert.Equal(-3, MoodOffsetCalculator.NormalizeIntensity(-2.9f));
+                }),
+                ("mood swing probability clamps safely to [0, 1] and rejects NaN", () =>
+                {
+                    Assert.Equal(0f, Comps.PersonalityTriggerPolicy.ClampProbability(-0.5f));
+                    Assert.Equal(1f, Comps.PersonalityTriggerPolicy.ClampProbability(2.5f));
+                    Assert.Equal(0f, Comps.PersonalityTriggerPolicy.ClampProbability(float.NaN));
+                    Assert.Equal(0f, Comps.PersonalityTriggerPolicy.ClampProbability(float.PositiveInfinity));
+
+                    // Even if raw chance exceeds 1.0, roll == 1.0f must not trigger after [0, 1] clamp
+                    Assert.False(Comps.PersonalityTriggerPolicy.ShouldTriggerMoodSwing(true, 1.5f, 1.0f, 0.25f));
+                    Assert.True(Comps.PersonalityTriggerPolicy.ShouldTriggerMoodSwing(true, 1.5f, 0.99f, 0.25f));
+                    Assert.False(Comps.PersonalityTriggerPolicy.ShouldTriggerMoodSwing(true, -0.2f, 0.0f, 0.25f));
+                    Assert.False(Comps.PersonalityTriggerPolicy.ShouldTriggerMoodSwing(true, float.NaN, 0.0f, 0.25f));
+                    Assert.False(Comps.PersonalityTriggerPolicy.ShouldTriggerMoodSwing(true, 0.8f, float.NaN, 0.25f));
                 }),
                 ("AI duration is clamped to one through twenty-four hours with fixed fallback", () =>
                 {
@@ -147,7 +180,7 @@ namespace RimMind.Personality.Tests.Contracts
                     Assert.Contains("RegisterContextProviders();", source, StringComparison.Ordinal);
                     Assert.Contains("RegisterPublicProviders();", source, StringComparison.Ordinal);
                     Assert.Contains("RegisterAgentIdentityProvider();", source, StringComparison.Ordinal);
-                    Assert.Contains("PublicProviderOwner = RimMindOwnerConsts.PersonalityModId;", source, StringComparison.Ordinal);
+                    Assert.Contains("PublicProviderOwner = PersonalityRequestDefaults.OwnerModId;", source, StringComparison.Ordinal);
                     Assert.Contains("RegisterProfileField(\"personality.description\", profile => profile.description);", source, StringComparison.Ordinal);
                     Assert.Contains("RegisterProfileField(\"personality.work_tendencies\", profile => profile.workTendencies);", source, StringComparison.Ordinal);
                     Assert.Contains("RegisterProfileField(\"personality.social_tendencies\", profile => profile.socialTendencies);", source, StringComparison.Ordinal);

@@ -80,7 +80,7 @@ namespace RimMind.Personality.UI
             Widgets.EndScrollView();
             y += narrativeH + 8f;
 
-            if (RimMindPersonalityMod.Settings != null)
+            if (RimMindPersonalityMod.CurrentSettings != null)
             {
                 string voteToggleLabel = Tr(
                     "RimMind.Personality.UI.EnableShapingVoteToggle",
@@ -89,12 +89,12 @@ namespace RimMind.Personality.UI
                     "RimMind.Personality.UI.EnableShapingVoteToggle.Tip",
                     "When unchecked, new personality traits will not trigger shaping vote popups in the request overlay.");
                 Rect toggleRect = new Rect(inRect.x, y, inRect.width, 24f);
-                bool prevVote = RimMindPersonalityMod.Settings.enableShapingVote;
-                Widgets.CheckboxLabeled(toggleRect, voteToggleLabel, ref RimMindPersonalityMod.Settings.enableShapingVote);
+                bool prevVote = RimMindPersonalityMod.CurrentSettings.enableShapingVote;
+                Widgets.CheckboxLabeled(toggleRect, voteToggleLabel, ref RimMindPersonalityMod.CurrentSettings.enableShapingVote);
                 TooltipHandler.TipRegion(toggleRect, voteToggleTip);
-                if (RimMindPersonalityMod.Settings.enableShapingVote != prevVote)
+                if (RimMindPersonalityMod.CurrentSettings.enableShapingVote != prevVote)
                 {
-                    RimMindPersonalityMod.Settings.Write();
+                    RimMindPersonalityMod.CurrentSettings.Write();
                 }
             }
 

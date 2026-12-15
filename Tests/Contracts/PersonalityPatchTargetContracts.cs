@@ -18,14 +18,21 @@ namespace RimMind.Personality.Tests.Contracts
         public void Incident_trigger_hooks_the_public_entry_point_and_queue_identity_stays_aligned()
         {
             ContractCaseRunner.Run(
-                ("incident patch targets IncidentWorker.TryExecute, not the overridden TryExecuteWorker", () =>
+                ("personality subscribes to Core GameEvents and RegisterHumanlikeComp with zero Harmony patches", () =>
                 {
-                    string source = ReadSource("Patches", "Patch_PersonalityIncident.cs");
-                    var attribute = Regex.Match(source, @"\[HarmonyPatch\(typeof\(IncidentWorker\),\s*(?<target>[^\)]*\)?)\)\]");
-                    Assert.True(attribute.Success, "Patch_PersonalityIncident must declare a HarmonyPatch on IncidentWorker.");
-                    Assert.Equal("nameof(IncidentWorker.TryExecute)", attribute.Groups["target"].Value.Trim());
-                    Assert.Contains("bool __result", source, StringComparison.Ordinal);
-                    Assert.Contains("PersonalityTriggerPolicy.ShouldTriggerIncident", source, StringComparison.Ordinal);
+                    string handlers = ReadSource("Patches", "PersonalityGameEventHandlers.cs");
+                    Assert.Contains("RimMindAPI.GameEvents.RegisterHumanlikeComp<CompProperties_AIPersonality>", handlers, StringComparison.Ordinal);
+                    Assert.Contains("RimMindAPI.GameEvents.Subscribe<SkillLevelUpGameEvent>", handlers, StringComparison.Ordinal);
+                    Assert.Contains("RimMindAPI.GameEvents.Subscribe<HediffAddedGameEvent>", handlers, StringComparison.Ordinal);
+                    Assert.Contains("RimMindAPI.GameEvents.Subscribe<PawnKilledGameEvent>", handlers, StringComparison.Ordinal);
+                    Assert.Contains("RimMindAPI.GameEvents.Subscribe<IncidentExecutedGameEvent>", handlers, StringComparison.Ordinal);
+                    Assert.Contains("PersonalityTriggerPolicy.ShouldTriggerIncident", handlers, StringComparison.Ordinal);
+
+                    foreach (var file in Directory.EnumerateFiles(SourceRoot(), "*.cs", SearchOption.AllDirectories)
+                                 .Where(path => !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)))
+                    {
+                        Assert.DoesNotContain("[HarmonyPatch", File.ReadAllText(file), StringComparison.Ordinal);
+                    }
                 }),
                 ("only successful threat incidents on maps trigger", () =>
                 {
@@ -49,7 +56,7 @@ namespace RimMind.Personality.Tests.Contracts
 
                     string cooldown = ReadSource("Extensions", "PersonalityModCooldown.cs");
                     Assert.Contains("Id => PersonalityRequestDefaults.ModId", cooldown, StringComparison.Ordinal);
-                    Assert.Contains("OwnerModId => RimMindOwnerConsts.PersonalityModId", cooldown, StringComparison.Ordinal);
+                    Assert.Contains("OwnerModId => PersonalityRequestDefaults.OwnerModId", cooldown, StringComparison.Ordinal);
                 }));
         }
 

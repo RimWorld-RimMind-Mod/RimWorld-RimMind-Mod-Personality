@@ -31,7 +31,7 @@ namespace RimMind.Personality.Comps
         private bool _wasAwake = true;
 
         private Pawn? PawnOrNull => parent as Pawn;
-        private AIPersonalitySettings Settings => RimMindPersonalityMod.Settings;
+        private AIPersonalitySettings Settings => RimMindPersonalityMod.CurrentSettings;
 
         private int GetDailyJitter()
         {
@@ -262,7 +262,7 @@ namespace RimMind.Personality.Comps
                     {
                         if (canQueue && PersonalityTriggerPolicy.ShouldTriggerMoodSwing(
                             Settings.enableMoodSwingTrigger,
-                            Settings.moodSwingTriggerChance * activityScale,
+                            PersonalityTriggerPolicy.ClampProbability(Settings.moodSwingTriggerChance * activityScale),
                             Rand.Value,
                             moodDelta))
                         {

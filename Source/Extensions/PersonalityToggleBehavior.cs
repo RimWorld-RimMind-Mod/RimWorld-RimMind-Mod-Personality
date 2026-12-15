@@ -1,4 +1,3 @@
-using RimMind.Application.Common.Constants;
 using RimMind.Application.Common.Interfaces.Extension;
 
 namespace RimMind.Personality
@@ -6,12 +5,12 @@ namespace RimMind.Personality
     internal sealed class PersonalityToggleBehavior : IToggleBehavior
     {
         public string Id => "personality.toggle";
-        public string OwnerModId => RimMindOwnerConsts.PersonalityModId;
-        public bool IsActive => RimMindPersonalityMod.Settings.enablePersonality;
+        public string OwnerModId => PersonalityRequestDefaults.OwnerModId;
+        public bool IsActive => RimMindPersonalityMod.CurrentSettings.enablePersonality;
         public void Toggle()
         {
-            RimMindPersonalityMod.Settings.enablePersonality = !RimMindPersonalityMod.Settings.enablePersonality;
-            RimMindPersonalityMod.Settings.Write();
+            RimMindPersonalityMod.CurrentSettings.enablePersonality = !RimMindPersonalityMod.CurrentSettings.enablePersonality;
+            RimMindPersonalityMod.CurrentSettings.Write();
         }
     }
 }
